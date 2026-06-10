@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Station-Service</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Gestion Station-Service</h1>
+            <p class="subtitle">Système de gestion complet</p>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link active">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link">👷 Employés</a>
+            <a href="/ventes" class="nav-link">💰 Ventes</a>
+        </nav>
+
+        <main class="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">⛽</div>
+                    <div class="stat-info">
+                        <h3>Carburants</h3>
+                        <p class="stat-number" th:text="${carburantsCount}">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🔧</div>
+                    <div class="stat-info">
+                        <h3>Pompes</h3>
+                        <p class="stat-number" th:text="${pompesCount}">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🛢️</div>
+                    <div class="stat-info">
+                        <h3>Citernes</h3>
+                        <p class="stat-number" th:text="${citernesCount}">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">👷</div>
+                    <div class="stat-info">
+                        <h3>Employés</h3>
+                        <p class="stat-number" th:text="${employesCount}">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-info">
+                        <h3>Ventes</h3>
+                        <p class="stat-number" th:text="${ventesCount}">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-section">
+                <h2>Bienvenue !</h2>
+                <p>Utilisez le menu de navigation pour gérer votre station-service.</p>
+                <div class="quick-actions">
+                    <a href="/carburants/add" class="btn btn-primary">Ajouter un carburant</a>
+                    <a href="/pompes/add" class="btn btn-secondary">Ajouter une pompe</a>
+                    <a href="/citernes/add" class="btn btn-tertiary">Ajouter une citerne</a>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

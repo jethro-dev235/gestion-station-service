@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Ventes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Gestion des Ventes</h1>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link">👷 Employés</a>
+            <a href="/ventes" class="nav-link active">💰 Ventes</a>
+        </nav>
+
+        <main>
+            <div class="actions-bar">
+                <a href="/ventes/add" class="btn btn-primary">➕ Enregistrer une vente</a>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date</th>
+                            <th>Quantité (L)</th>
+                            <th>Montant (€)</th>
+                            <th>Carburant</th>
+                            <th>Pompe</th>
+                            <th>Employé</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${ventes.isEmpty()}">
+                            <td colspan="8" class="text-center">Aucune vente trouvée</td>
+                        </tr>
+                        <tr th:each="vente : ${ventes}">
+                            <td th:text="${vente.id}">1</td>
+                            <td th:text="${#temporals.format(vente.dateVente, 'dd/MM/yyyy HH:mm')}">09/06/2026 14:30</td>
+                            <td th:text="${vente.quantite}">25.5</td>
+                            <td th:text="${vente.montantTotal} + ' €'">47.18 €</td>
+                            <td th:text="${vente.carburant != null ? vente.carburant.nom : 'N/A'}">Essence SP95</td>
+                            <td th:text="${vente.pompe != null ? vente.pompe.numero : 'N/A'}">P1</td>
+                            <td th:text="${vente.employe != null ? vente.employe.nom + ' ' + vente.employe.prenom : 'N/A'}">Jean Dupont</td>
+                            <td class="actions">
+                                <a th:href="@{/ventes/delete/{id}(id=${vente.id})}" class="btn btn-sm btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette vente ?')">🗑️ Supprimer</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

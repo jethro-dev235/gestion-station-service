@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${carburant.id != null ? 'Modifier le carburant' : 'Ajouter un carburant'}">Carburant</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 th:text="${carburant.id != null ? '✏️ Modifier le carburant' : '➕ Ajouter un carburant'}">Carburant</h1>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link active">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link">👷 Employés</a>
+            <a href="/ventes" class="nav-link">💰 Ventes</a>
+        </nav>
+
+        <main>
+            <div class="form-container">
+                <form th:action="@{/carburants/save}" method="post">
+                    
+                    <div class="form-group">
+                        <label for="nom">Nom du carburant *</label>
+                        <input type="text" id="nom" name="nom" th:value="${carburant.nom}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prixLitre">Prix par litre (€) *</label>
+                        <input type="number" id="prixLitre" name="prixLitre" step="0.01" th:value="${carburant.prixLitre}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type">Type de carburant *</label>
+                        <select id="type" name="type" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option value="Essence" th:selected="${carburant.type == 'Essence'}">Essence</option>
+                            <option value="Diesel" th:selected="${carburant.type == 'Diesel'}">Diesel</option>
+                            <option value="GPL" th:selected="${carburant.type == 'GPL'}">GPL</option>
+                            <option value="Electricité" th:selected="${carburant.type == 'Electricité'}">Electricité</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 Enregistrer</button>
+                        <a href="/carburants" class="btn btn-secondary">❌ Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

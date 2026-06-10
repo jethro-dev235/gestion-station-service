@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enregistrer une vente</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>➕ Enregistrer une vente</h1>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link">👷 Employés</a>
+            <a href="/ventes" class="nav-link active">💰 Ventes</a>
+        </nav>
+
+        <main>
+            <div class="form-container">
+                <form th:action="@{/ventes/save}" method="post">
+                    
+                    <div class="form-group">
+                        <label for="quantite">Quantité (L) *</label>
+                        <input type="number" id="quantite" name="quantite" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pompe">Pompe *</label>
+                        <select id="pompe" name="pompe" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option th:each="pompe : ${pompes}" 
+                                    th:value="${pompe.id}" 
+                                    th:text="'Pompe ' + ${pompe.numero} + ' - ' + (${pompe.carburant != null ? pompe.carburant.nom : 'N/A'})">Pompe P1 - Essence SP95</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employe">Employé *</label>
+                        <select id="employe" name="employe" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option th:each="employe : ${employes}" 
+                                    th:value="${employe.id}" 
+                                    th:text="${employe.nom} + ' ' + ${employe.prenom} + ' - ' + ${employe.poste}">Jean Dupont - Pompiste</option>
+                        </select>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 Enregistrer la vente</button>
+                        <a href="/ventes" class="btn btn-secondary">❌ Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

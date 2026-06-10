@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Citernes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛢️ Gestion des Citernes</h1>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link active">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link">👷 Employés</a>
+            <a href="/ventes" class="nav-link">💰 Ventes</a>
+        </nav>
+
+        <main>
+            <div class="actions-bar">
+                <a href="/citernes/add" class="btn btn-primary">➕ Ajouter une citerne</a>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Code</th>
+                            <th>Carburant</th>
+                            <th>Capacité</th>
+                            <th>Quantité actuelle</th>
+                            <th>Niveau</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${citernes.isEmpty()}">
+                            <td colspan="7" class="text-center">Aucune citerne trouvée</td>
+                        </tr>
+                        <tr th:each="citerne : ${citernes}">
+                            <td th:text="${citerne.id}">1</td>
+                            <td th:text="${citerne.code}">C1</td>
+                            <td th:text="${citerne.carburant != null ? citerne.carburant.nom : 'N/A'}">Essence SP95</td>
+                            <td th:text="${citerne.capaciteMax} + ' L'">10000 L</td>
+                            <td th:text="${citerne.quantiteActuelle} + ' L'">7500 L</td>
+                            <td>
+                                <span th:class="${citerne.niveauRemplissage < 20 ? 'status-warning' : 'status-ok'}" 
+                                      th:text="${citerne.niveauRemplissage} + '%'">75%</span>
+                            </td>
+                            <td class="actions">
+                                <a th:href="@{/citernes/edit/{id}(id=${citerne.id})}" class="btn btn-sm btn-edit">✏️ Modifier</a>
+                                <a th:href="@{/citernes/delete/{id}(id=${citerne.id})}" class="btn btn-sm btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette citerne ?')">🗑️ Supprimer</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

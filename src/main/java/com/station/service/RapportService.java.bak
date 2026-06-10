@@ -1,0 +1,221 @@
+package com.station.service;
+
+import com.station.dao.VenteDAO;
+import com.station.entity.Carburant;
+import com.station.entity.Vente;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+public class RapportService {
+    
+    private VenteDAO venteDAO;
+    private CarburantService carburantService;
+    
+    public RapportService() {
+        this.venteDAO = new VenteDAO();
+        this.carburantService = new CarburantService();
+    }
+    
+    public void genererRapportJournalier(LocalDateTime date) {
+        LocalDateTime debut = date.withHour(0).withMinute(0).withSecond(0);
+        LocalDateTime fin = date.withHour(23).withMinute(59).withSecond(59);
+        
+        List<Vente> ventes = venteDAO.findByDate(debut, fin);
+        
+        System.out.println("\n=== RAPPORT JOURNALIER ===");
+        System.out.println("Date: " + date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+        System.out.println("Nombre de ventes: " + ventes.size());
+        
+        if (ventes.isEmpty()) {
+            System.out.println("Aucune vente enregistrée pour cette date.");
+            return;
+        }
+        
+        BigDecimal totalMontant = ventes.stream()
+                .map(Vente::getMontantTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal totalQuantite = ventes.stream()
+                .map(Vente::getQuantite)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        System.out.println("Montant total des ventes: " + totalMontant.setScale(2, RoundingMode.HALF_UP) + " €");
+        System.out.println("Quantité totale vendue: " + totalQuantite.setScale(3, RoundingMode.HALF_UP) + " L");
+        
+        // Répartition par carburant
+        System.out.println("\n--- Répartition par carburant ---");
+        Map<String, List<Vente>> ventesParCarburant = ventes.stream()
+                .collect(Collectors.groupingBy(v -> v.getCarburant().getNom()));
+        
+        for (Map.Entry<String, List<Vente>> entry : ventesParCarburant.entrySet()) {
+            String carburantNom = entry.getKey();
+            List<Vente> ventesCarburant = entry.getValue();
+            
+            BigDecimal montantCarburant = ventesCarburant.stream()
+                    .map(Vente::getMontantTotal)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            BigDecimal quantiteCarburant = ventesCarburant.stream()
+                    .map(Vente::getQuantite)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            System.out.println(carburantNom + ":");
+            System.out.println("  - Quantité: " + quantiteCarburant.setScale(3, RoundingMode.HALF_UP) + " L");
+            System.out.println("  - Montant: " + montantCarburant.setScale(2, RoundingMode.HALF_UP) + " €");
+            System.out.println("  - Nombre de ventes: " + ventesCarburant.size());
+        }
+    }
+    
+    public void genererRapportMensuel(int annee, int mois) {
+        LocalDateTime debut = LocalDateTime.of(annee, mois, 1, 0, 0, 0);
+        LocalDateTime fin = debut.withDayOfMonth(debut.toLocalDate().lengthOfMonth())
+                .withHour(23).withMinute(59).withSecond(59);
+        
+        List<Vente> ventes = venteDAO.findByDate(debut, fin);
+        
+        System.out.println("\n=== RAPPORT MENSUEL ===");
+        System.out.println("Période: " + debut.format(DateTimeFormatter.ofPattern("MM/yyyy")));
+        System.out.println("Nombre de ventes: " + ventes.size());
+        
+        if (ventes.isEmpty()) {
+            System.out.println("Aucune vente enregistrée pour cette période.");
+            return;
+        }
+        
+        BigDecimal totalMontant = ventes.stream()
+                .map(Vente::getMontantTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal totalQuantite = ventes.stream()
+                .map(Vente::getQuantite)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        System.out.println("Montant total des ventes: " + totalMontant.setScale(2, RoundingMode.HALF_UP) + " €");
+        System.out.println("Quantité totale vendue: " + totalQuantite.setScale(3, RoundingMode.HALF_UP) + " L");
+        
+        // Répartition par carburant
+        System.out.println("\n--- Répartition par carburant ---");
+        Map<String, List<Vente>> ventesParCarburant = ventes.stream()
+                .collect(Collectors.groupingBy(v -> v.getCarburant().getNom()));
+        
+        for (Map.Entry<String, List<Vente>> entry : ventesParCarburant.entrySet()) {
+            String carburantNom = entry.getKey();
+            List<Vente> ventesCarburant = entry.getValue();
+            
+            BigDecimal montantCarburant = ventesCarburant.stream()
+                    .map(Vente::getMontantTotal)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            BigDecimal quantiteCarburant = ventesCarburant.stream()
+                    .map(Vente::getQuantite)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            System.out.println(carburantNom + ":");
+            System.out.println("  - Quantité: " + quantiteCarburant.setScale(3, RoundingMode.HALF_UP) + " L");
+            System.out.println("  - Montant: " + montantCarburant.setScale(2, RoundingMode.HALF_UP) + " €");
+            System.out.println("  - Nombre de ventes: " + ventesCarburant.size());
+        }
+    }
+    
+    public void genererRapportParCarburant(Integer carburantId, LocalDateTime dateDebut, LocalDateTime dateFin) {
+        List<Vente> ventes = venteDAO.findByCarburant(carburantId);
+        
+        // Filtrer par date si spécifié
+        if (dateDebut != null && dateFin != null) {
+            ventes = ventes.stream()
+                    .filter(v -> v.getDateVente().isAfter(dateDebut) && v.getDateVente().isBefore(dateFin))
+                    .collect(Collectors.toList());
+        }
+        
+        Carburant carburant = carburantService.trouverCarburant(carburantId);
+        
+        System.out.println("\n=== RAPPORT PAR CARBURANT ===");
+        System.out.println("Carburant: " + (carburant != null ? carburant.getNom() : "Inconnu"));
+        System.out.println("Nombre de ventes: " + ventes.size());
+        
+        if (ventes.isEmpty()) {
+            System.out.println("Aucune vente enregistrée pour ce carburant.");
+            return;
+        }
+        
+        BigDecimal totalMontant = ventes.stream()
+                .map(Vente::getMontantTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal totalQuantite = ventes.stream()
+                .map(Vente::getQuantite)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        System.out.println("Montant total: " + totalMontant.setScale(2, RoundingMode.HALF_UP) + " €");
+        System.out.println("Quantité totale: " + totalQuantite.setScale(3, RoundingMode.HALF_UP) + " L");
+        System.out.println("Prix moyen: " + totalMontant.divide(totalQuantite, 3, RoundingMode.HALF_UP) + " €/L");
+    }
+    
+    public void genererRapportParEmploye(Integer employeId, LocalDateTime dateDebut, LocalDateTime dateFin) {
+        List<Vente> ventes = venteDAO.findByEmploye(employeId);
+        
+        // Filtrer par date si spécifié
+        if (dateDebut != null && dateFin != null) {
+            ventes = ventes.stream()
+                    .filter(v -> v.getDateVente().isAfter(dateDebut) && v.getDateVente().isBefore(dateFin))
+                    .collect(Collectors.toList());
+        }
+        
+        System.out.println("\n=== RAPPORT PAR EMPLOYÉ ===");
+        System.out.println("ID Employé: " + employeId);
+        System.out.println("Nombre de ventes: " + ventes.size());
+        
+        if (ventes.isEmpty()) {
+            System.out.println("Aucune vente enregistrée pour cet employé.");
+            return;
+        }
+        
+        BigDecimal totalMontant = ventes.stream()
+                .map(Vente::getMontantTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal totalQuantite = ventes.stream()
+                .map(Vente::getQuantite)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        System.out.println("Montant total: " + totalMontant.setScale(2, RoundingMode.HALF_UP) + " €");
+        System.out.println("Quantité totale: " + totalQuantite.setScale(3, RoundingMode.HALF_UP) + " L");
+    }
+    
+    public void genererRapportParPompe(Integer pompeId, LocalDateTime dateDebut, LocalDateTime dateFin) {
+        List<Vente> ventes = venteDAO.findByPompe(pompeId);
+        
+        // Filtrer par date si spécifié
+        if (dateDebut != null && dateFin != null) {
+            ventes = ventes.stream()
+                    .filter(v -> v.getDateVente().isAfter(dateDebut) && v.getDateVente().isBefore(dateFin))
+                    .collect(Collectors.toList());
+        }
+        
+        System.out.println("\n=== RAPPORT PAR POMPE ===");
+        System.out.println("ID Pompe: " + pompeId);
+        System.out.println("Nombre de ventes: " + ventes.size());
+        
+        if (ventes.isEmpty()) {
+            System.out.println("Aucune vente enregistrée pour cette pompe.");
+            return;
+        }
+        
+        BigDecimal totalMontant = ventes.stream()
+                .map(Vente::getMontantTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        BigDecimal totalQuantite = ventes.stream()
+                .map(Vente::getQuantite)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        System.out.println("Montant total: " + totalMontant.setScale(2, RoundingMode.HALF_UP) + " €");
+        System.out.println("Quantité totale: " + totalQuantite.setScale(3, RoundingMode.HALF_UP) + " L");
+    }
+}

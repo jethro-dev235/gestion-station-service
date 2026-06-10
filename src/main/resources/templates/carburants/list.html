@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Carburants</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛽ Gestion des Carburants</h1>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link active">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link">👷 Employés</a>
+            <a href="/ventes" class="nav-link">💰 Ventes</a>
+        </nav>
+
+        <main>
+            <div class="actions-bar">
+                <a href="/carburants/add" class="btn btn-primary">➕ Ajouter un carburant</a>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Prix/Litre</th>
+                            <th>Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${carburants.isEmpty()}">
+                            <td colspan="5" class="text-center">Aucun carburant trouvé</td>
+                        </tr>
+                        <tr th:each="carburant : ${carburants}">
+                            <td th:text="${carburant.id}">1</td>
+                            <td th:text="${carburant.nom}">Essence SP95</td>
+                            <td th:text="${carburant.prixLitre} + ' €'">1.85 €</td>
+                            <td th:text="${carburant.type}">Essence</td>
+                            <td class="actions">
+                                <a th:href="@{/carburants/edit/{id}(id=${carburant.id})}" class="btn btn-sm btn-edit">✏️ Modifier</a>
+                                <a th:href="@{/carburants/delete/{id}(id=${carburant.id})}" class="btn btn-sm btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce carburant ?')">🗑️ Supprimer</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

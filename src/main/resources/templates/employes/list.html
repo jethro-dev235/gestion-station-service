@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Employés</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👷 Gestion des Employés</h1>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link active">👷 Employés</a>
+            <a href="/ventes" class="nav-link">💰 Ventes</a>
+        </nav>
+
+        <main>
+            <div class="actions-bar">
+                <a href="/employes/add" class="btn btn-primary">➕ Ajouter un employé</a>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Matricule</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Poste</th>
+                            <th>Téléphone</th>
+                            <th>Date d'embauche</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${employes.isEmpty()}">
+                            <td colspan="8" class="text-center">Aucun employé trouvé</td>
+                        </tr>
+                        <tr th:each="employe : ${employes}">
+                            <td th:text="${employe.id}">1</td>
+                            <td th:text="${employe.matricule}">EMP001</td>
+                            <td th:text="${employe.nom}">Dupont</td>
+                            <td th:text="${employe.prenom}">Jean</td>
+                            <td th:text="${employe.poste}">Pompiste</td>
+                            <td th:text="${employe.telephone}">0612345678</td>
+                            <td th:text="${employe.dateEmbauche}">2026-01-01</td>
+                            <td class="actions">
+                                <a th:href="@{/employes/edit/{id}(id=${employe.id})}" class="btn btn-sm btn-edit">✏️ Modifier</a>
+                                <a th:href="@{/employes/delete/{id}(id=${employe.id})}" class="btn btn-sm btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet employé ?')">🗑️ Supprimer</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

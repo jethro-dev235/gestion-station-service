@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Pompes</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔧 Gestion des Pompes</h1>
+        </header>
+
+        <nav class="main-nav">
+            <a href="/" class="nav-link">🏠 Accueil</a>
+            <a href="/carburants" class="nav-link">⛽ Carburants</a>
+            <a href="/pompes" class="nav-link active">🔧 Pompes</a>
+            <a href="/citernes" class="nav-link">🛢️ Citernes</a>
+            <a href="/employes" class="nav-link">👷 Employés</a>
+            <a href="/ventes" class="nav-link">💰 Ventes</a>
+        </nav>
+
+        <main>
+            <div class="actions-bar">
+                <a href="/pompes/add" class="btn btn-primary">➕ Ajouter une pompe</a>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Numéro</th>
+                            <th>Carburant</th>
+                            <th>État</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${pompes.isEmpty()}">
+                            <td colspan="5" class="text-center">Aucune pompe trouvée</td>
+                        </tr>
+                        <tr th:each="pompe : ${pompes}">
+                            <td th:text="${pompe.id}">1</td>
+                            <td th:text="${pompe.numero}">P1</td>
+                            <td th:text="${pompe.carburant != null ? pompe.carburant.nom : 'N/A'}">Essence SP95</td>
+                            <td>
+                                <span th:class="${pompe.active ? 'status-active' : 'status-inactive'}" 
+                                      th:text="${pompe.active ? '✅ Active' : '❌ Inactive'}">✅ Active</span>
+                            </td>
+                            <td class="actions">
+                                <a th:href="@{/pompes/toggle/{id}(id=${pompe.id})}" 
+                                   class="btn btn-sm btn-toggle" 
+                                   th:text="${pompe.active ? '🔴 Désactiver' : '🟢 Activer'}">🔴 Désactiver</a>
+                                <a th:href="@{/pompes/edit/{id}(id=${pompe.id})}" class="btn btn-sm btn-edit">✏️ Modifier</a>
+                                <a th:href="@{/pompes/delete/{id}(id=${pompe.id})}" class="btn btn-sm btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette pompe ?')">🗑️ Supprimer</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Gestion Station-Service</p>
+        </footer>
+    </div>
+</body>
+</html>

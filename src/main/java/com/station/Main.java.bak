@@ -1,0 +1,777 @@
+package com.station;
+
+import com.station.service.*;
+import com.station.util.EntityManagerUtil;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Scanner;
+
+public class Main {
+    
+    private static Scanner scanner = new Scanner(System.in);
+    
+    private static CarburantService carburantService = new CarburantService();
+    private static PompeService pompeService = new PompeService();
+    private static CiterneService citerneService = new CiterneService();
+    private static EmployeService employeService = new EmployeService();
+    private static VenteService venteService = new VenteService();
+    private static RapportService rapportService = new RapportService();
+    
+    public static void main(String[] args) {
+        System.out.println("=== SYSTÈME DE GESTION DE STATION-SERVICE ===");
+        
+        boolean running = true;
+        while (running) {
+            afficherMenuPrincipal();
+            int choix = lireEntier("Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    menuCarburants();
+                    break;
+                case 2:
+                    menuPompes();
+                    break;
+                case 3:
+                    menuCiternes();
+                    break;
+                case 4:
+                    menuEmployes();
+                    break;
+                case 5:
+                    menuVentes();
+                    break;
+                case 6:
+                    menuRapports();
+                    break;
+                case 0:
+                    running = false;
+                    System.out.println("Au revoir !");
+                    EntityManagerUtil.closeEntityManagerFactory();
+                    break;
+                default:
+                    System.out.println("Choix invalide. Veuillez réessayer.");
+            }
+        }
+    }
+    
+    private static void afficherMenuPrincipal() {
+        System.out.println("\n=== MENU PRINCIPAL ===");
+        System.out.println("1. Gestion des carburants");
+        System.out.println("2. Gestion des pompes");
+        System.out.println("3. Gestion des citernes");
+        System.out.println("4. Gestion des employés");
+        System.out.println("5. Gestion des ventes");
+        System.out.println("6. Rapports");
+        System.out.println("0. Quitter");
+    }
+    
+    private static void menuCarburants() {
+        boolean retour = false;
+        while (!retour) {
+            System.out.println("\n=== GESTION DES CARBURANTS ===");
+            System.out.println("1. Ajouter un carburant");
+            System.out.println("2. Modifier un carburant");
+            System.out.println("3. Supprimer un carburant");
+            System.out.println("4. Lister tous les carburants");
+            System.out.println("5. Rechercher un carburant par nom");
+            System.out.println("0. Retour");
+            
+            int choix = lireEntier("Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    ajouterCarburant();
+                    break;
+                case 2:
+                    modifierCarburant();
+                    break;
+                case 3:
+                    supprimerCarburant();
+                    break;
+                case 4:
+                    carburantService.afficherTousCarburants();
+                    break;
+                case 5:
+                    rechercherCarburantParNom();
+                    break;
+                case 0:
+                    retour = true;
+                    break;
+                default:
+                    System.out.println("Choix invalide.");
+            }
+        }
+    }
+    
+    private static void ajouterCarburant() {
+        System.out.println("\n--- Ajouter un carburant ---");
+        String nom = lireChaine("Nom: ");
+        BigDecimal prix = lireBigDecimal("Prix par litre (€): ");
+        String type = lireChaine("Type (Essence/Diesel/GPL/etc.): ");
+        
+        try {
+            carburantService.ajouterCarburant(nom, prix, type);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void modifierCarburant() {
+        System.out.println("\n--- Modifier un carburant ---");
+        Integer id = lireEntier("ID du carburant: ");
+        String nom = lireChaine("Nouveau nom (laisser vide pour ne pas changer): ");
+        BigDecimal prix = lireBigDecimal("Nouveau prix (0 pour ne pas changer): ");
+        String type = lireChaine("Nouveau type (laisser vide pour ne pas changer): ");
+        
+        try {
+            carburantService.modifierCarburant(id, nom.isEmpty() ? null : nom, 
+                    prix.compareTo(BigDecimal.ZERO) == 0 ? null : prix, 
+                    type.isEmpty() ? null : type);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void supprimerCarburant() {
+        System.out.println("\n--- Supprimer un carburant ---");
+        Integer id = lireEntier("ID du carburant: ");
+        
+        try {
+            carburantService.supprimerCarburant(id);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void rechercherCarburantParNom() {
+        System.out.println("\n--- Rechercher un carburant ---");
+        String nom = lireChaine("Nom: ");
+        
+        try {
+            var carburant = carburantService.trouverCarburantParNom(nom);
+            if (carburant != null) {
+                System.out.println(carburant);
+            } else {
+                System.out.println("Carburant non trouvé.");
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void menuPompes() {
+        boolean retour = false;
+        while (!retour) {
+            System.out.println("\n=== GESTION DES POMPES ===");
+            System.out.println("1. Ajouter une pompe");
+            System.out.println("2. Modifier une pompe");
+            System.out.println("3. Supprimer une pompe");
+            System.out.println("4. Lister toutes les pompes");
+            System.out.println("5. Activer/Désactiver une pompe");
+            System.out.println("6. Lister les pompes par carburant");
+            System.out.println("0. Retour");
+            
+            int choix = lireEntier("Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    ajouterPompe();
+                    break;
+                case 2:
+                    modifierPompe();
+                    break;
+                case 3:
+                    supprimerPompe();
+                    break;
+                case 4:
+                    pompeService.afficherToutesPompes();
+                    break;
+                case 5:
+                    activerDesactiverPompe();
+                    break;
+                case 6:
+                    listerPompesParCarburant();
+                    break;
+                case 0:
+                    retour = true;
+                    break;
+                default:
+                    System.out.println("Choix invalide.");
+            }
+        }
+    }
+    
+    private static void ajouterPompe() {
+        System.out.println("\n--- Ajouter une pompe ---");
+        String numero = lireChaine("Numéro: ");
+        Boolean active = lireBoolean("Active (true/false): ");
+        Integer carburantId = lireEntier("ID du carburant: ");
+        
+        try {
+            pompeService.ajouterPompe(numero, active, carburantId);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void modifierPompe() {
+        System.out.println("\n--- Modifier une pompe ---");
+        Integer id = lireEntier("ID de la pompe: ");
+        String numero = lireChaine("Nouveau numéro (laisser vide pour ne pas changer): ");
+        Boolean active = lireBoolean("Active (true/false, laisser vide pour ne pas changer): ");
+        Integer carburantId = lireEntier("Nouveau ID carburant (0 pour ne pas changer): ");
+        
+        try {
+            pompeService.modifierPompe(id, numero.isEmpty() ? null : numero, active, 
+                    carburantId == 0 ? null : carburantId);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void supprimerPompe() {
+        System.out.println("\n--- Supprimer une pompe ---");
+        Integer id = lireEntier("ID de la pompe: ");
+        
+        try {
+            pompeService.supprimerPompe(id);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void activerDesactiverPompe() {
+        System.out.println("\n--- Activer/Désactiver une pompe ---");
+        Integer id = lireEntier("ID de la pompe: ");
+        Boolean activer = lireBoolean("Activer (true/false): ");
+        
+        try {
+            if (activer) {
+                pompeService.activerPompe(id);
+            } else {
+                pompeService.desactiverPompe(id);
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void listerPompesParCarburant() {
+        System.out.println("\n--- Pompes par carburant ---");
+        Integer carburantId = lireEntier("ID du carburant: ");
+        
+        try {
+            var pompes = pompeService.listerPompesParCarburant(carburantId);
+            if (pompes.isEmpty()) {
+                System.out.println("Aucune pompe trouvée.");
+            } else {
+                for (var p : pompes) {
+                    System.out.println(p);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void menuCiternes() {
+        boolean retour = false;
+        while (!retour) {
+            System.out.println("\n=== GESTION DES CITERNES ===");
+            System.out.println("1. Ajouter une citerne");
+            System.out.println("2. Modifier une citerne");
+            System.out.println("3. Supprimer une citerne");
+            System.out.println("4. Lister toutes les citernes");
+            System.out.println("5. Approvisionner une citerne");
+            System.out.println("6. Afficher les citernes avec niveau bas");
+            System.out.println("0. Retour");
+            
+            int choix = lireEntier("Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    ajouterCiterne();
+                    break;
+                case 2:
+                    modifierCiterne();
+                    break;
+                case 3:
+                    supprimerCiterne();
+                    break;
+                case 4:
+                    citerneService.afficherToutesCiternes();
+                    break;
+                case 5:
+                    approvisionnerCiterne();
+                    break;
+                case 6:
+                    citerneService.afficherCiternesNiveauBas();
+                    break;
+                case 0:
+                    retour = true;
+                    break;
+                default:
+                    System.out.println("Choix invalide.");
+            }
+        }
+    }
+    
+    private static void ajouterCiterne() {
+        System.out.println("\n--- Ajouter une citerne ---");
+        String code = lireChaine("Code: ");
+        BigDecimal capacite = lireBigDecimal("Capacité maximale (L): ");
+        BigDecimal quantite = lireBigDecimal("Quantité actuelle (L): ");
+        Integer carburantId = lireEntier("ID du carburant: ");
+        
+        try {
+            citerneService.ajouterCiterne(code, capacite, quantite, carburantId);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void modifierCiterne() {
+        System.out.println("\n--- Modifier une citerne ---");
+        Integer id = lireEntier("ID de la citerne: ");
+        String code = lireChaine("Nouveau code (laisser vide pour ne pas changer): ");
+        BigDecimal capacite = lireBigDecimal("Nouvelle capacité (0 pour ne pas changer): ");
+        BigDecimal quantite = lireBigDecimal("Nouvelle quantité (-1 pour ne pas changer): ");
+        Integer carburantId = lireEntier("Nouveau ID carburant (0 pour ne pas changer): ");
+        
+        try {
+            citerneService.modifierCiterne(id, code.isEmpty() ? null : code, 
+                    capacite.compareTo(BigDecimal.ZERO) == 0 ? null : capacite, 
+                    quantite.compareTo(BigDecimal.valueOf(-1)) == 0 ? null : quantite, 
+                    carburantId == 0 ? null : carburantId);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void supprimerCiterne() {
+        System.out.println("\n--- Supprimer une citerne ---");
+        Integer id = lireEntier("ID de la citerne: ");
+        
+        try {
+            citerneService.supprimerCiterne(id);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void approvisionnerCiterne() {
+        System.out.println("\n--- Approvisionner une citerne ---");
+        Integer id = lireEntier("ID de la citerne: ");
+        BigDecimal quantite = lireBigDecimal("Quantité à ajouter (L): ");
+        
+        try {
+            citerneService.approvisionnerCiterne(id, quantite);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void menuEmployes() {
+        boolean retour = false;
+        while (!retour) {
+            System.out.println("\n=== GESTION DES EMPLOYÉS ===");
+            System.out.println("1. Ajouter un employé");
+            System.out.println("2. Modifier un employé");
+            System.out.println("3. Supprimer un employé");
+            System.out.println("4. Lister tous les employés");
+            System.out.println("5. Rechercher par matricule");
+            System.out.println("6. Lister par poste");
+            System.out.println("0. Retour");
+            
+            int choix = lireEntier("Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    ajouterEmploye();
+                    break;
+                case 2:
+                    modifierEmploye();
+                    break;
+                case 3:
+                    supprimerEmploye();
+                    break;
+                case 4:
+                    employeService.afficherTousEmployes();
+                    break;
+                case 5:
+                    rechercherEmployeParMatricule();
+                    break;
+                case 6:
+                    listerEmployesParPoste();
+                    break;
+                case 0:
+                    retour = true;
+                    break;
+                default:
+                    System.out.println("Choix invalide.");
+            }
+        }
+    }
+    
+    private static void ajouterEmploye() {
+        System.out.println("\n--- Ajouter un employé ---");
+        String nom = lireChaine("Nom: ");
+        String prenom = lireChaine("Prénom: ");
+        String matricule = lireChaine("Matricule: ");
+        String poste = lireChaine("Poste: ");
+        LocalDate dateEmbauche = lireDate("Date d'embauche (JJ/MM/AAAA): ");
+        String telephone = lireChaine("Téléphone: ");
+        
+        try {
+            employeService.ajouterEmploye(nom, prenom, matricule, poste, dateEmbauche, telephone);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void modifierEmploye() {
+        System.out.println("\n--- Modifier un employé ---");
+        Integer id = lireEntier("ID de l'employé: ");
+        String nom = lireChaine("Nouveau nom (laisser vide pour ne pas changer): ");
+        String prenom = lireChaine("Nouveau prénom (laisser vide pour ne pas changer): ");
+        String matricule = lireChaine("Nouveau matricule (laisser vide pour ne pas changer): ");
+        String poste = lireChaine("Nouveau poste (laisser vide pour ne pas changer): ");
+        LocalDate dateEmbauche = lireDate("Nouvelle date (laisser vide pour ne pas changer): ");
+        String telephone = lireChaine("Nouveau téléphone (laisser vide pour ne pas changer): ");
+        
+        try {
+            employeService.modifierEmploye(id, nom.isEmpty() ? null : nom, 
+                    prenom.isEmpty() ? null : prenom, 
+                    matricule.isEmpty() ? null : matricule, 
+                    poste.isEmpty() ? null : poste, 
+                    dateEmbauche, 
+                    telephone.isEmpty() ? null : telephone);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void supprimerEmploye() {
+        System.out.println("\n--- Supprimer un employé ---");
+        Integer id = lireEntier("ID de l'employé: ");
+        
+        try {
+            employeService.supprimerEmploye(id);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void rechercherEmployeParMatricule() {
+        System.out.println("\n--- Rechercher un employé ---");
+        String matricule = lireChaine("Matricule: ");
+        
+        try {
+            var employe = employeService.trouverEmployeParMatricule(matricule);
+            if (employe != null) {
+                System.out.println(employe);
+            } else {
+                System.out.println("Employé non trouvé.");
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void listerEmployesParPoste() {
+        System.out.println("\n--- Employés par poste ---");
+        String poste = lireChaine("Poste: ");
+        
+        try {
+            var employes = employeService.listerEmployesParPoste(poste);
+            if (employes.isEmpty()) {
+                System.out.println("Aucun employé trouvé.");
+            } else {
+                for (var e : employes) {
+                    System.out.println(e);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void menuVentes() {
+        boolean retour = false;
+        while (!retour) {
+            System.out.println("\n=== GESTION DES VENTES ===");
+            System.out.println("1. Enregistrer une vente");
+            System.out.println("2. Lister toutes les ventes");
+            System.out.println("3. Ventes du jour");
+            System.out.println("4. Ventes par carburant");
+            System.out.println("5. Ventes par employé");
+            System.out.println("6. Ventes par pompe");
+            System.out.println("0. Retour");
+            
+            int choix = lireEntier("Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    enregistrerVente();
+                    break;
+                case 2:
+                    venteService.afficherToutesVentes();
+                    break;
+                case 3:
+                    venteService.afficherVentesDuJour();
+                    break;
+                case 4:
+                    ventesParCarburant();
+                    break;
+                case 5:
+                    ventesParEmploye();
+                    break;
+                case 6:
+                    ventesParPompe();
+                    break;
+                case 0:
+                    retour = true;
+                    break;
+                default:
+                    System.out.println("Choix invalide.");
+            }
+        }
+    }
+    
+    private static void enregistrerVente() {
+        System.out.println("\n--- Enregistrer une vente ---");
+        BigDecimal quantite = lireBigDecimal("Quantité (L): ");
+        Integer pompeId = lireEntier("ID de la pompe: ");
+        Integer employeId = lireEntier("ID de l'employé: ");
+        
+        try {
+            venteService.enregistrerVente(quantite, pompeId, employeId);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void ventesParCarburant() {
+        System.out.println("\n--- Ventes par carburant ---");
+        Integer carburantId = lireEntier("ID du carburant: ");
+        
+        try {
+            var ventes = venteService.listerVentesParCarburant(carburantId);
+            if (ventes.isEmpty()) {
+                System.out.println("Aucune vente trouvée.");
+            } else {
+                for (var v : ventes) {
+                    System.out.println(v);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void ventesParEmploye() {
+        System.out.println("\n--- Ventes par employé ---");
+        Integer employeId = lireEntier("ID de l'employé: ");
+        
+        try {
+            var ventes = venteService.listerVentesParEmploye(employeId);
+            if (ventes.isEmpty()) {
+                System.out.println("Aucune vente trouvée.");
+            } else {
+                for (var v : ventes) {
+                    System.out.println(v);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void ventesParPompe() {
+        System.out.println("\n--- Ventes par pompe ---");
+        Integer pompeId = lireEntier("ID de la pompe: ");
+        
+        try {
+            var ventes = venteService.listerVentesParPompe(pompeId);
+            if (ventes.isEmpty()) {
+                System.out.println("Aucune vente trouvée.");
+            } else {
+                for (var v : ventes) {
+                    System.out.println(v);
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void menuRapports() {
+        boolean retour = false;
+        while (!retour) {
+            System.out.println("\n=== RAPPORTS ===");
+            System.out.println("1. Rapport journalier");
+            System.out.println("2. Rapport mensuel");
+            System.out.println("3. Rapport par carburant");
+            System.out.println("4. Rapport par employé");
+            System.out.println("5. Rapport par pompe");
+            System.out.println("0. Retour");
+            
+            int choix = lireEntier("Votre choix: ");
+            
+            switch (choix) {
+                case 1:
+                    rapportJournalier();
+                    break;
+                case 2:
+                    rapportMensuel();
+                    break;
+                case 3:
+                    rapportParCarburant();
+                    break;
+                case 4:
+                    rapportParEmploye();
+                    break;
+                case 5:
+                    rapportParPompe();
+                    break;
+                case 0:
+                    retour = true;
+                    break;
+                default:
+                    System.out.println("Choix invalide.");
+            }
+        }
+    }
+    
+    private static void rapportJournalier() {
+        System.out.println("\n--- Rapport journalier ---");
+        LocalDate date = lireDate("Date (JJ/MM/AAAA, laisser vide pour aujourd'hui): ");
+        LocalDateTime dateTime = date != null ? date.atStartOfDay() : LocalDateTime.now();
+        
+        try {
+            rapportService.genererRapportJournalier(dateTime);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void rapportMensuel() {
+        System.out.println("\n--- Rapport mensuel ---");
+        Integer annee = lireEntier("Année: ");
+        Integer mois = lireEntier("Mois (1-12): ");
+        
+        try {
+            rapportService.genererRapportMensuel(annee, mois);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void rapportParCarburant() {
+        System.out.println("\n--- Rapport par carburant ---");
+        Integer carburantId = lireEntier("ID du carburant: ");
+        
+        try {
+            rapportService.genererRapportParCarburant(carburantId, null, null);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void rapportParEmploye() {
+        System.out.println("\n--- Rapport par employé ---");
+        Integer employeId = lireEntier("ID de l'employé: ");
+        
+        try {
+            rapportService.genererRapportParEmploye(employeId, null, null);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    private static void rapportParPompe() {
+        System.out.println("\n--- Rapport par pompe ---");
+        Integer pompeId = lireEntier("ID de la pompe: ");
+        
+        try {
+            rapportService.genererRapportParPompe(pompeId, null, null);
+        } catch (Exception e) {
+            System.out.println("Erreur: " + e.getMessage());
+        }
+    }
+    
+    // Méthodes utilitaires pour la lecture des entrées
+    private static String lireChaine(String message) {
+        System.out.print(message);
+        return scanner.nextLine().trim();
+    }
+    
+    private static Integer lireEntier(String message) {
+        while (true) {
+            try {
+                System.out.print(message);
+                String input = scanner.nextLine().trim();
+                if (input.isEmpty()) {
+                    return null;
+                }
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Veuillez entrer un nombre entier valide.");
+            }
+        }
+    }
+    
+    private static BigDecimal lireBigDecimal(String message) {
+        while (true) {
+            try {
+                System.out.print(message);
+                String input = scanner.nextLine().trim();
+                if (input.isEmpty()) {
+                    return null;
+                }
+                return new BigDecimal(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Veuillez entrer un nombre valide.");
+            }
+        }
+    }
+    
+    private static Boolean lireBoolean(String message) {
+        while (true) {
+            System.out.print(message);
+            String input = scanner.nextLine().trim();
+            if (input.isEmpty()) {
+                return null;
+            }
+            if (input.equalsIgnoreCase("true") || input.equalsIgnoreCase("false")) {
+                return Boolean.parseBoolean(input);
+            }
+            System.out.println("Veuillez entrer 'true' ou 'false'.");
+        }
+    }
+    
+    private static LocalDate lireDate(String message) {
+        while (true) {
+            try {
+                System.out.print(message);
+                String input = scanner.nextLine().trim();
+                if (input.isEmpty()) {
+                    return null;
+                }
+                String[] parts = input.split("/");
+                if (parts.length == 3) {
+                    int jour = Integer.parseInt(parts[0]);
+                    int mois = Integer.parseInt(parts[1]);
+                    int annee = Integer.parseInt(parts[2]);
+                    return LocalDate.of(annee, mois, jour);
+                }
+                System.out.println("Format invalide. Utilisez JJ/MM/AAAA.");
+            } catch (Exception e) {
+                System.out.println("Date invalide. Utilisez le format JJ/MM/AAAA.");
+            }
+        }
+    }
+}
