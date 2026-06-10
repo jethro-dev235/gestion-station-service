@@ -59,6 +59,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- PostgreSQL (pour déploiement cloud) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Spring Boot DevTools (pour le rechargement automatique) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
